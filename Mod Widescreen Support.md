@@ -159,7 +159,41 @@ if (!_bClassicsPatch) {
 
 This will adjust FOV for the main weapon viewmodel.
 
-## 3. [Add custom resolution options under "Rendering options"](https://github.com/DreamyCecil/SE1-Examples/commit/b85cc082b394757138ff9f2a21b5e7e02ed78651)
+## 3. [Adjust HUD scaling according to the aspect ratio](https://github.com/DreamyCecil/SE1-Examples/commit/343c034e705a1c158bb6c6f2342d1e0b993aa676)
+
+Additional rescaling of the HUD to keep its relative vertical size.
+
+### EntitiesMP/Common/HUD.cpp
+
+1. Find the following line under the `DrawHUD` method close to its beginning:
+```cpp
+_fCustomScaling     = hud_fScaling;
+```
+
+And replace it with:
+```cpp
+// [Cecil] Adjust scaling based on aspect ratio
+_fCustomScaling = hud_fScaling * _pDP->dp_fWideAdjustment;
+```
+
+This will additionally rescale the HUD using the aspect ratio adjustments for the drawport from the `Game` library.
+
+2. Find the following lines further into the method:
+```cpp
+// if weapon change is in progress
+_fCustomScaling = hud_fScaling;
+hud_tmWeaponsOnScreen = Clamp( hud_tmWeaponsOnScreen, 0.0f, 10.0f);
+```
+
+And apply the same multiplier to the `_fCustomScaling` variable, like in the previous step:
+```cpp
+// [Cecil] Readjust scaling based on aspect ratio
+_fCustomScaling = hud_fScaling * _pDP->dp_fWideAdjustment;
+```
+
+This is required because `_fCustomScaling` value is being rescaled for drawing the ammo row right before this code.
+
+## 4. [Add custom resolution options under "Rendering options"](https://github.com/DreamyCecil/SE1-Examples/commit/b85cc082b394757138ff9f2a21b5e7e02ed78651)
 
 Finally, let's add extended screen resolution customization.
 
