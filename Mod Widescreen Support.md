@@ -325,3 +325,7 @@ You can add more of your own values to it by adding name-value pairs like this:
 String: 1000
 Value:  1000
 ```
+
+# Result
+
+![Result](mod-widescreen-support.jpg)
