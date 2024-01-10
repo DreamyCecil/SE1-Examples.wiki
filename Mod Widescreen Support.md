@@ -12,7 +12,7 @@ This example is applicable to the following project types:
 
 # Description
 
-Serious Sam does not provide proper widescreen support out of the box. There is an option that turns 4:3 resolution into a 16:9 one but it's far from perfect. Steam patches for Serious Sam games provide some sort of widescreen support but it's far from perfect.
+Serious Sam does not provide proper widescreen support out of the box. There is an option that turns 4:3 resolution into a 16:9 one but it's far from perfect. Steam patches for Serious Sam games provide some sort of widescreen support but it has its own downsides due to being poorly implemented.
 
 Another project that provides a better widescreen support is [Classics Patch](https://github.com/SamClassicPatch) but you may want to implement native widescreen support in your mod that runs on a vanilla game with no additional patches.
 > The reason why this example is based on the [`classics-patch-check`](https://github.com/DreamyCecil/SE1-Examples/tree/classics-patch-check) branch is so the mod is able to detect Classics Patch and skip its own widescreen adjustments in favor of the patch.

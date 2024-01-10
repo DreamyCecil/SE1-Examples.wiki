@@ -162,3 +162,53 @@ And replace its value with `NET_MAXGAMECOMPUTERS`, like this:
 ```
 
 This is to ensure consistency between maximum client limit and maximum player limit. This value can be higher than `NET_MAXGAMECOMPUTERS` to allow more players but not clients (e.g. when 1 connected client plays in splitscreen mode with 4 local players).
+
+## 3. [Fit player indices higher than 15 into MSG_ACTION packets](https://github.com/DreamyCecil/SE1-Examples/commit/be5eb9f056428a2efb2e22f3410c4bf5f370c141)
+
+An important step to make sure that players over the standard limit can control their own characters.
+
+If this step is skipped, then players, whose indices exceed `15`, will be rounded to `16` different players. If player's index ends up being equal to, for example, `18`, then this player's actions will be applied to the third player under index `2` instead (because `18 % 16 == 2`).
+
+### Engine/Network/Network.h
+
+1. Define a new macro before `SERVER_CLIENTS`:
+```cpp
+#define NET_MAXPLAYERS_EXP 5 // 2^5 = 32 max players
+```
+
+This defines an exponent for the maximum amount of players in base 2. For 16 standard players, it would be `4` because `2^4 = 16`. So, for 32 players in this example, it will have to be `5`.
+
+2. Replace value in the `SERVER_CLIENTS` macro with a binary expression for calculating actual client limit:
+```cpp
+#define SERVER_CLIENTS (1 << NET_MAXPLAYERS_EXP) // [Cecil] 16 -> (1 << NET_MAXPLAYERS_EXP)
+```
+
+Now, instead of using a direct value for the limit, it will be calculated by shifting the first bit `NET_MAXPLAYERS_EXP` amount of times to the left, resulting in 32. Shifting `1` to the left `N` amount of times is equal to raising `2` to the `N`th power (only positive integers).
+
+### Engine/Network/PlayerSource.cpp
+
+Find the following line in the `CPlayerSource::WriteActionPacket` method:
+```cpp
+nm.WriteBits(&pls_Index, 4);  // your index
+```
+
+And replace constant `4` with the new macro with the player limit exponent, like this:
+```cpp
+nm.WriteBits(&pls_Index, NET_MAXPLAYERS_EXP);  // your index
+```
+
+This will ensure that the player index of `CPlayerSource` that's being written in the action packet can be up to the desired player limit (in this example, from `0` to `31`) instead of always being rounded to `16`.
+
+### Engine/Network/Server.cpp
+
+Now, after writing appropriate player index, it needs to be received by the server as such.
+
+For that, find the following line in the `CServer::Handle` method inside the `case MSG_ACTION: {` block:
+```cpp
+nmMessage.ReadBits(&iPlayer, 4);
+```
+
+And replace constant `4` with the new macro, similarly to the previous step:
+```cpp
+nmMessage.ReadBits(&iPlayer, NET_MAXPLAYERS_EXP);
+```
