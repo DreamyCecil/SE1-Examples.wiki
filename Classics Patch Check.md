@@ -16,6 +16,8 @@ This example is applicable to the following project types:
 
 The purpose of this example is to show how to detect whether or not your mod is being ran with Classics Patch installed and utilize it to toggle specific features in favor of the patch.
 
+If you'd like more information about **Classics Patch** and to know about more thorough interactions with it, check out its documentation here: https://github.com/SamClassicPatch/SuperProject/wiki
+
 # Commits
 
 Description and purpose of each commit in the branch. Click on the title to visit the commit on GitHub and see all of its changes.
